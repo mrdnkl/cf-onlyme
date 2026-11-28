@@ -1,4 +1,4 @@
 name = "cf-onlyme"
 main = "_worker.js"
-compatibility_date = "2024-01-01"
+compatibility_date = "2025-03-13"
 keep_vars = true
