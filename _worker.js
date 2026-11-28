@@ -70,8 +70,13 @@ export default {
 };
 
 function verifyApiKey(request, url, env) {
-  const expectedKey = env.API_KEY?.trim();
-  if (!expectedKey) return null;
+  const validKeys = (env.API_KEY || "")
+    .split(",")
+    .map(key => key.trim())
+    .filter(Boolean);
+
+  // If API_KEY is unset or empty, authentication is disabled.
+  if (validKeys.length === 0) return null;
 
   const authorization = request.headers.get("Authorization") || "";
   const bearerMatch = authorization.match(/^Bearer\s+(.+)$/i);
@@ -81,7 +86,7 @@ function verifyApiKey(request, url, env) {
     bearerMatch?.[1] ||
     url.searchParams.get("key");
 
-  if (suppliedKey !== expectedKey) {
+  if (!suppliedKey || !validKeys.includes(suppliedKey.trim())) {
     return new Response("Unauthorized.", {
       status: 401,
       headers: {
